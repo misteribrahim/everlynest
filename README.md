@@ -48,3 +48,10 @@ Only imported pins with under 150 words that you have not edited are rewritten. 
 Free limits change; if reached, the rest are written on a later run. Free-tier input may be used by
 Google to improve its products. Read your posts and fix anything wrong: Google ranks helpful pages,
 and can penalise large amounts of unchecked AI text.
+
+## If Pinterest will not accept a link
+1. Run `node scripts/check-links.mjs`. If links redirect, set `www.evernesty.online` as the primary domain in Vercel → Domains.
+2. Claim the website in Pinterest (put the code in `PINTEREST_DOMAIN_VERIFY`, redeploy).
+3. You can only change the link on pins you created, not pins saved from others.
+4. "We blocked this link because it may lead to spam": stop retrying and appeal in the Pinterest Help Center.
+5. Only publish images you own or may use, and add links a few at a time.

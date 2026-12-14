@@ -56,6 +56,7 @@ export default function PinterestPanel({ pw, onSynced }) {
       {status?.ai && <button type="button" className="chip" onClick={enhance} disabled={busy}>Write descriptions with AI</button>}
       {status && !status.ai && <p>For AI descriptions, add GEMINI_API_KEY in your hosting settings.</p>}
       {msg && <p>{msg}</p>}
+      {status?.needText > 0 && <p>{status.needText} pins are waiting for more text (at least 60 words). Edit those posts or use the AI button, then add their links.</p>}
       {status?.needLink.length > 0 && <>
         <p><b>{status.needLink.length} pins still need their link.</b> Copy the link, open the pin, choose Edit, paste it into the link field, save, then press Done.</p>
         <ul>{status.needLink.map((p) => <li key={p.id}>
