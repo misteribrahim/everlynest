@@ -6,13 +6,13 @@ export const metadata = {
   title: { default: 'EverNest Tools — Free Online PDF & Everyday Tools', template: `%s | ${site.name}` },
   description: 'Free online tools: merge PDF, split PDF, PDF to JPG, JPG to PDF, PDF to Word, image compressor, QR generator, calculators and more. Fast, private, no sign-up.',
   alternates: { canonical: '/' },
-  openGraph: { title: 'EverNest Tools — Free Online PDF & Everyday Tools', description: 'Merge, split and convert PDFs, compress images, generate QR codes and more — free, private, in your browser.', url: site.url, siteName: site.name, type: 'website' },
-  robots: { index: true, follow: true },
+  openGraph: { images: [{ url: '/og-image.png', width: 1200, height: 630 }], title: 'EverNest Tools — Free Online PDF & Everyday Tools', description: 'Merge, split and convert PDFs, compress images, generate QR codes and more — free, private, in your browser.', url: site.url, siteName: site.name, type: 'website' },
+  robots: { index: true, follow: true }, icons: { icon: '/logo.png', apple: '/apple-icon.png' },
 };
 export default function RootLayout({ children }) {
   return (<html lang="en"><body>
-    <header className="top"><Link href="/" className="logo">🪺 EverNest <span>Tools</span></Link><nav><Link href="/tools/">All Tools</Link><Link href="/about/">About</Link><Link href="/privacy/">Privacy</Link></nav></header>
+    <header className="top"><Link href="/" className="logo"><img src="/logo.png" alt="EverNest Tools logo" width={36} height={36} style={{verticalAlign:"middle",borderRadius:8,marginRight:8}} />EverNest <span>Tools</span></Link><nav><Link href="/tools/">All Tools</Link><Link href="/about/">About</Link><Link href="/privacy/">Privacy</Link></nav></header>
     {children}
-    <footer className="foot"><p>© {new Date().getFullYear()} EverNest Tools · Free tools that run privately in your browser · <Link href="/about/">About</Link> · <Link href="/privacy/">Privacy Policy</Link> · <Link href="/contact/">Contact</Link></p></footer>
+    <footer className="foot"><p>© {new Date().getFullYear()} EverNest Tools · Free tools that run privately in your browser · <Link href="/about/">About</Link> · <Link href="/privacy/">Privacy Policy</Link> · <Link href="/contact/">Contact</Link> · <a href="https://www.sadiqxray.com/" target="_blank" rel="noopener">Sadiq Digital X-Ray Clinic</a></p></footer>
   </body></html>);
 }
