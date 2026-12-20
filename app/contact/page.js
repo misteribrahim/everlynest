@@ -1,0 +1,2 @@
+export const metadata = { title: 'Contact', description: 'Contact EverNest Tools with feedback or tool requests.', alternates: { canonical: '/contact/' } };
+export default function Contact() { return (<main><section className="hero"><h1>Contact Us</h1></section><section className="seo"><p>Have feedback or a tool you would like us to add? Email us at hello@evernesty.online and we will get back to you.</p></section></main>); }

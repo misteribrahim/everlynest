@@ -1,0 +1,121 @@
+'use client';
+import { useState } from 'react';
+
+function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+async function pdfjs() { const m = await import('pdfjs-dist'); m.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${m.version}/pdf.worker.min.mjs`; return m; }
+
+export function MergePdf() {
+  const [files, setFiles] = useState([]); const [busy, setBusy] = useState(false);
+  async function run() { setBusy(true); const { PDFDocument } = await import('pdf-lib'); const out = await PDFDocument.create();
+    for (const f of files) { const src = await PDFDocument.load(await f.arrayBuffer()); const pages = await out.copyPages(src, src.getPageIndices()); pages.forEach(p => out.addPage(p)); }
+    download(new Blob([await out.save()], { type: 'application/pdf' }), 'merged.pdf'); setBusy(false); }
+  return (<div className="widget"><label className="drop">Select PDF files<input type="file" accept="application/pdf" multiple onChange={e => setFiles([...e.target.files])} /></label>
+    {files.length > 0 && <ul className="flist">{files.map((f, i) => <li key={i}>{f.name}</li>)}</ul>}
+    <button className="btn" disabled={files.length < 2 || busy} onClick={run}>{busy ? 'Merging…' : 'Merge PDFs'}</button></div>);
+}
+
+export function SplitPdf() {
+  const [file, setFile] = useState(null); const [range, setRange] = useState(''); const [busy, setBusy] = useState(false);
+  async function run() { setBusy(true); const { PDFDocument } = await import('pdf-lib'); const src = await PDFDocument.load(await file.arrayBuffer());
+    let idx = src.getPageIndices();
+    if (range.trim()) { idx = []; range.split(',').forEach(part => { const [a, b] = part.split('-').map(x => parseInt(x)); if (b) { for (let i = a; i <= b; i++) idx.push(i - 1); } else if (a) idx.push(a - 1); }); idx = idx.filter(i => i >= 0 && i < src.getPageCount()); }
+    const out = await PDFDocument.create(); const pages = await out.copyPages(src, idx); pages.forEach(p => out.addPage(p));
+    download(new Blob([await out.save()], { type: 'application/pdf' }), 'split.pdf'); setBusy(false); }
+  return (<div className="widget"><label className="drop">Select a PDF file<input type="file" accept="application/pdf" onChange={e => setFile(e.target.files[0])} /></label>
+    {file && <p className="flist">{file.name}</p>}
+    <input className="inp" placeholder="Pages to extract, e.g. 1-3,5 (leave empty for all)" value={range} onChange={e => setRange(e.target.value)} />
+    <button className="btn" disabled={!file || busy} onClick={run}>{busy ? 'Splitting…' : 'Split PDF'}</button></div>);
+}
+
+export function PdfToJpg() {
+  const [busy, setBusy] = useState(false); const [imgs, setImgs] = useState([]);
+  async function run(e) { const file = e.target.files[0]; if (!file) return; setBusy(true); setImgs([]);
+    const m = await pdfjs(); const doc = await m.getDocument({ data: await file.arrayBuffer() }).promise; const out = [];
+    for (let i = 1; i <= doc.numPages; i++) { const page = await doc.getPage(i); const vp = page.getViewport({ scale: 2 }); const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height; await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise; out.push(c.toDataURL('image/jpeg', 0.92)); }
+    setImgs(out); setBusy(false); }
+  return (<div className="widget"><label className="drop">Select a PDF file<input type="file" accept="application/pdf" onChange={run} /></label>
+    {busy && <p>Converting pages…</p>}
+    <div className="imggrid">{imgs.map((src, i) => (<div key={i}><img src={src} alt={`Page ${i + 1}`} /><a className="btn small" href={src} download={`page-${i + 1}.jpg`}>Download page {i + 1}</a></div>))}</div></div>);
+}
+
+export function JpgToPdf() {
+  const [files, setFiles] = useState([]); const [busy, setBusy] = useState(false);
+  async function run() { setBusy(true); const { PDFDocument } = await import('pdf-lib'); const out = await PDFDocument.create();
+    for (const f of files) { const bytes = await f.arrayBuffer(); const img = f.type.includes('png') ? await out.embedPng(bytes) : await out.embedJpg(bytes); const page = out.addPage([img.width, img.height]); page.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height }); }
+    download(new Blob([await out.save()], { type: 'application/pdf' }), 'images.pdf'); setBusy(false); }
+  return (<div className="widget"><label className="drop">Select JPG or PNG images<input type="file" accept="image/jpeg,image/png" multiple onChange={e => setFiles([...e.target.files])} /></label>
+    {files.length > 0 && <ul className="flist">{files.map((f, i) => <li key={i}>{f.name}</li>)}</ul>}
+    <button className="btn" disabled={!files.length || busy} onClick={run}>{busy ? 'Creating…' : 'Create PDF'}</button></div>);
+}
+
+async function extractText(file) { const m = await pdfjs(); const doc = await m.getDocument({ data: await file.arrayBuffer() }).promise; let text = '';
+  for (let i = 1; i <= doc.numPages; i++) { const page = await doc.getPage(i); const tc = await page.getTextContent(); text += tc.items.map(it => it.str).join(' ') + '\n\n'; } return text; }
+
+export function PdfToText() {
+  const [text, setText] = useState(''); const [busy, setBusy] = useState(false);
+  async function run(e) { const f = e.target.files[0]; if (!f) return; setBusy(true); setText(await extractText(f)); setBusy(false); }
+  return (<div className="widget"><label className="drop">Select a PDF file<input type="file" accept="application/pdf" onChange={run} /></label>
+    {busy && <p>Extracting text…</p>}
+    {text && <><textarea className="ta" rows={12} value={text} onChange={e => setText(e.target.value)} /><button className="btn" onClick={() => download(new Blob([text], { type: 'text/plain' }), 'extracted.txt')}>Download TXT</button></>}</div>);
+}
+
+export function PdfToWord() {
+  const [busy, setBusy] = useState(false); const [done, setDone] = useState(false);
+  async function run(e) { const f = e.target.files[0]; if (!f) return; setBusy(true); const text = await extractText(f);
+    const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"></head><body>${text.split(/\n\n+/).map(p => `<p>${p.replace(/</g, '&lt;')}</p>`).join('')}</body></html>`;
+    download(new Blob(['\ufeff' + html], { type: 'application/msword' }), f.name.replace(/\.pdf$/i, '') + '.doc'); setBusy(false); setDone(true); }
+  return (<div className="widget"><label className="drop">Select a PDF file<input type="file" accept="application/pdf" onChange={run} /></label>
+    {busy && <p>Converting to Word…</p>}{done && <p>✅ Your Word document has downloaded. It opens in Microsoft Word, Google Docs and LibreOffice.</p>}</div>);
+}
+
+export function CompressImage() {
+  const [q, setQ] = useState(70); const [out, setOut] = useState(null);
+  function run(e) { const f = e.target.files[0]; if (!f) return; const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0); c.toBlob(b => setOut({ url: URL.createObjectURL(b), size: b.size, orig: f.size }), 'image/jpeg', q / 100); }; img.src = URL.createObjectURL(f); }
+  return (<div className="widget"><label className="drop">Select an image<input type="file" accept="image/*" onChange={run} /></label>
+    <label>Quality: {q}%<input type="range" min="10" max="95" value={q} onChange={e => setQ(e.target.value)} /></label>
+    {out && <><p>Original: {(out.orig / 1024).toFixed(0)} KB → Compressed: {(out.size / 1024).toFixed(0)} KB</p><img src={out.url} alt="Compressed" style={{ maxWidth: '100%' }} /><a className="btn" href={out.url} download="compressed.jpg">Download compressed image</a></>}</div>);
+}
+
+export function QrGenerator() {
+  const [text, setText] = useState('https://www.evernesty.online'); const [url, setUrl] = useState('');
+  async function run() { const QR = (await import('qrcode')).default; setUrl(await QR.toDataURL(text, { width: 512, margin: 2 })); }
+  return (<div className="widget"><input className="inp" value={text} onChange={e => setText(e.target.value)} placeholder="Enter link or text" />
+    <button className="btn" onClick={run}>Generate QR Code</button>
+    {url && <><img src={url} alt="QR code" width={256} /><a className="btn" href={url} download="qr-code.png">Download PNG</a></>}</div>);
+}
+
+export function WordCounter() {
+  const [text, setText] = useState('');
+  const words = text.trim() ? text.trim().split(/\s+/).length : 0; const chars = text.length; const sentences = (text.match(/[.!?]+/g) || []).length; const paras = text.trim() ? text.trim().split(/\n+/).length : 0;
+  return (<div className="widget"><textarea className="ta" rows={10} placeholder="Paste or type your text here…" value={text} onChange={e => setText(e.target.value)} />
+    <div className="stats"><span><b>{words}</b> words</span><span><b>{chars}</b> characters</span><span><b>{sentences}</b> sentences</span><span><b>{paras}</b> paragraphs</span><span><b>{Math.max(1, Math.round(words / 200))}</b> min read</span></div></div>);
+}
+
+export function PasswordGenerator() {
+  const [len, setLen] = useState(16); const [pw, setPw] = useState('');
+  function run() { const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%^&*'; const arr = new Uint32Array(len); crypto.getRandomValues(arr); setPw([...arr].map(n => chars[n % chars.length]).join('')); }
+  return (<div className="widget"><label>Length: {len}<input type="range" min="8" max="40" value={len} onChange={e => setLen(+e.target.value)} /></label>
+    <button className="btn" onClick={run}>Generate Password</button>
+    {pw && <><input className="inp" readOnly value={pw} /><button className="btn" onClick={() => navigator.clipboard.writeText(pw)}>Copy password</button></>}</div>);
+}
+
+export function AgeCalculator() {
+  const [dob, setDob] = useState(''); const [res, setRes] = useState('');
+  function run() { if (!dob) return; const b = new Date(dob), now = new Date(); let y = now.getFullYear() - b.getFullYear(), m = now.getMonth() - b.getMonth(), d = now.getDate() - b.getDate(); if (d < 0) { m--; d += 30; } if (m < 0) { y--; m += 12; } const days = Math.floor((now - b) / 86400000); setRes(`You are ${y} years, ${m} months and ${d} days old — ${days.toLocaleString()} days in total.`); }
+  return (<div className="widget"><label>Your date of birth<input className="inp" type="date" value={dob} onChange={e => setDob(e.target.value)} /></label>
+    <button className="btn" onClick={run}>Calculate Age</button>{res && <p className="result">{res}</p>}</div>);
+}
+
+export function EmiCalculator() {
+  const [p, setP] = useState(1000000); const [r, setR] = useState(12); const [y, setY] = useState(5);
+  const n = y * 12, mr = r / 1200; const emi = mr ? p * mr * Math.pow(1 + mr, n) / (Math.pow(1 + mr, n) - 1) : p / n; const total = emi * n;
+  const fmt = v => Math.round(v).toLocaleString();
+  return (<div className="widget">
+    <label>Loan amount<input className="inp" type="number" value={p} onChange={e => setP(+e.target.value)} /></label>
+    <label>Annual interest rate (%)<input className="inp" type="number" step="0.1" value={r} onChange={e => setR(+e.target.value)} /></label>
+    <label>Tenure (years)<input className="inp" type="number" value={y} onChange={e => setY(+e.target.value)} /></label>
+    <div className="stats"><span>Monthly EMI <b>{fmt(emi)}</b></span><span>Total interest <b>{fmt(total - p)}</b></span><span>Total payable <b>{fmt(total)}</b></span></div></div>);
+}
+
+const MAP = { 'merge-pdf': MergePdf, 'split-pdf': SplitPdf, 'pdf-to-jpg': PdfToJpg, 'jpg-to-pdf': JpgToPdf, 'pdf-to-word': PdfToWord, 'pdf-to-text': PdfToText, 'compress-image': CompressImage, 'qr-code-generator': QrGenerator, 'word-counter': WordCounter, 'password-generator': PasswordGenerator, 'age-calculator': AgeCalculator, 'emi-calculator': EmiCalculator };
+export default function ToolWidget({ slug }) { const C = MAP[slug]; return C ? <C /> : null; }
