@@ -13,6 +13,6 @@ export default function RootLayout({ children }) {
   return (<html lang="en"><body>
     <header className="top"><Link href="/" className="logo"><img src="/logo.png" alt="EverNest Tools logo" width={36} height={36} style={{verticalAlign:"middle",borderRadius:8,marginRight:8}} />EverNest <span>Tools</span></Link><nav><Link href="/tools/">All Tools</Link><Link href="/about/">About</Link><Link href="/privacy/">Privacy</Link></nav></header>
     {children}
-    <footer className="foot"><p>© {new Date().getFullYear()} EverNest Tools · Free tools that run privately in your browser · <Link href="/about/">About</Link> · <Link href="/privacy/">Privacy Policy</Link> · <Link href="/contact/">Contact</Link> · <a href="https://www.sadiqxray.com/" target="_blank" rel="noopener">Sadiq Digital X-Ray Clinic</a></p></footer>
+    <footer className="foot"><p>© {new Date().getFullYear()} EverNest Tools · Free tools that run privately in your browser · <Link href="/about/">About</Link> · <Link href="/privacy/">Privacy Policy</Link> · <Link href="/contact/">Contact</Link> · <a href="mailto:misteribrahimk@gmail.com">misteribrahimk@gmail.com</a> · <a href="tel:+923115716580">0311 5716580</a></p></footer>
   </body></html>);
 }
