@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import ESignature from './ESignature';
 
 function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
 async function pdfjs() { const m = await import('pdfjs-dist'); m.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${m.version}/pdf.worker.min.mjs`; return m; }
@@ -117,5 +118,5 @@ export function EmiCalculator() {
     <div className="stats"><span>Monthly EMI <b>{fmt(emi)}</b></span><span>Total interest <b>{fmt(total - p)}</b></span><span>Total payable <b>{fmt(total)}</b></span></div></div>);
 }
 
-const MAP = { 'merge-pdf': MergePdf, 'split-pdf': SplitPdf, 'pdf-to-jpg': PdfToJpg, 'jpg-to-pdf': JpgToPdf, 'pdf-to-word': PdfToWord, 'pdf-to-text': PdfToText, 'compress-image': CompressImage, 'qr-code-generator': QrGenerator, 'word-counter': WordCounter, 'password-generator': PasswordGenerator, 'age-calculator': AgeCalculator, 'emi-calculator': EmiCalculator };
+const MAP = { 'e-signature': ESignature, 'merge-pdf': MergePdf, 'split-pdf': SplitPdf, 'pdf-to-jpg': PdfToJpg, 'jpg-to-pdf': JpgToPdf, 'pdf-to-word': PdfToWord, 'pdf-to-text': PdfToText, 'compress-image': CompressImage, 'qr-code-generator': QrGenerator, 'word-counter': WordCounter, 'password-generator': PasswordGenerator, 'age-calculator': AgeCalculator, 'emi-calculator': EmiCalculator };
 export default function ToolWidget({ slug }) { const C = MAP[slug]; return C ? <C /> : null; }
