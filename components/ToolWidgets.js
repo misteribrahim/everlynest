@@ -118,5 +118,24 @@ export function EmiCalculator() {
     <div className="stats"><span>Monthly EMI <b>{fmt(emi)}</b></span><span>Total interest <b>{fmt(total - p)}</b></span><span>Total payable <b>{fmt(total)}</b></span></div></div>);
 }
 
-const MAP = { 'e-signature': ESignature, 'merge-pdf': MergePdf, 'split-pdf': SplitPdf, 'pdf-to-jpg': PdfToJpg, 'jpg-to-pdf': JpgToPdf, 'pdf-to-word': PdfToWord, 'pdf-to-text': PdfToText, 'compress-image': CompressImage, 'qr-code-generator': QrGenerator, 'word-counter': WordCounter, 'password-generator': PasswordGenerator, 'age-calculator': AgeCalculator, 'emi-calculator': EmiCalculator };
+export function RotatePdf() {
+  const [file, setFile] = useState(null); const [angle, setAngle] = useState(90); const [range, setRange] = useState(''); const [busy, setBusy] = useState(false); const [err, setErr] = useState('');
+  async function run() { setBusy(true); setErr('');
+    try { const { PDFDocument, degrees } = await import('pdf-lib'); const doc = await PDFDocument.load(await file.arrayBuffer());
+      let idx = doc.getPageIndices();
+      if (range.trim()) { idx = []; range.split(',').forEach(part => { const [a, b] = part.split('-').map(x => parseInt(x)); if (b) { for (let i = a; i <= b; i++) idx.push(i - 1); } else if (a) idx.push(a - 1); }); idx = [...new Set(idx.filter(i => i >= 0 && i < doc.getPageCount()))]; }
+      if (!idx.length) throw new Error('No valid pages selected — check the page numbers.');
+      idx.forEach(i => { const page = doc.getPage(i); page.setRotation(degrees((page.getRotation().angle + angle) % 360)); });
+      download(new Blob([await doc.save()], { type: 'application/pdf' }), file.name.replace(/\.pdf$/i, '') + '-rotated.pdf');
+    } catch (e) { setErr(e.message || 'Could not rotate this PDF. It may be password-protected.'); }
+    setBusy(false); }
+  return (<div className="widget"><label className="drop">Select a PDF file<input type="file" accept="application/pdf" onChange={e => { setFile(e.target.files[0] || null); setErr(''); }} /></label>
+    {file && <p className="flist">{file.name}</p>}
+    <label>Rotate by<select className="inp" value={angle} onChange={e => setAngle(+e.target.value)}><option value={90}>90° clockwise</option><option value={180}>180° (upside down → upright)</option><option value={270}>270° counter-clockwise</option></select></label>
+    <input className="inp" placeholder="Pages to rotate, e.g. 1,3-5 (leave empty for all pages)" value={range} onChange={e => setRange(e.target.value)} />
+    <button className="btn" disabled={!file || busy} onClick={run}>{busy ? 'Rotating…' : 'Rotate PDF'}</button>
+    {err && <p className="result">{err}</p>}</div>);
+}
+
+const MAP = { 'e-signature': ESignature, 'merge-pdf': MergePdf, 'split-pdf': SplitPdf, 'rotate-pdf': RotatePdf, 'pdf-to-jpg': PdfToJpg, 'jpg-to-pdf': JpgToPdf, 'pdf-to-word': PdfToWord, 'pdf-to-text': PdfToText, 'compress-image': CompressImage, 'qr-code-generator': QrGenerator, 'word-counter': WordCounter, 'password-generator': PasswordGenerator, 'age-calculator': AgeCalculator, 'emi-calculator': EmiCalculator };
 export default function ToolWidget({ slug }) { const C = MAP[slug]; return C ? <C /> : null; }
