@@ -7,7 +7,15 @@ export const metadata = {
   description: 'Free online tools: merge PDF, split PDF, PDF to JPG, JPG to PDF, PDF to Word, image compressor, QR generator, calculators and more. Fast, private, no sign-up.',
   alternates: { canonical: '/' },
   openGraph: { images: [{ url: '/og-image.png', width: 1200, height: 630 }], title: 'EverNest Tools — Free Online PDF & Everyday Tools', description: 'Merge, split and convert PDFs, compress images, generate QR codes and more — free, private, in your browser.', url: site.url, siteName: site.name, type: 'website' },
-  robots: { index: true, follow: true }, icons: { icon: '/logo.png', apple: '/apple-icon.png' },
+  robots: { index: true, follow: true },
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: '48x48', type: 'image/x-icon' },
+      { url: '/icon.png', sizes: '192x192', type: 'image/png' },
+    ],
+    shortcut: '/favicon.ico',
+    apple: [{ url: '/apple-icon.png', sizes: '180x180', type: 'image/png' }],
+  },
 };
 export default function RootLayout({ children }) {
   return (<html lang="en"><body>
