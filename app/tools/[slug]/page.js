@@ -1,13 +1,13 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { tools, toolFaqs, site } from '../../../lib/tools';
+import { tools, toolFaqs, toolGuides, site } from '../../../lib/tools';
 import ToolWidget from '../../../components/ToolWidgets';
 export function generateStaticParams() { return tools.map(t => ({ slug: t.slug })); }
 export function generateMetadata({ params }) { const t = tools.find(x => x.slug === params.slug); if (!t) return {}; const kw = t.slug === 'e-signature' ? ['sign pdf online free', 'e signature', 'sign document online', 'online signature maker', 'signature maker', 'sign pdf without sign up', 'electronic signature free', 'draw signature online', 'signature png download'] : undefined; return { title: t.title, description: t.desc, keywords: kw, alternates: { canonical: `/tools/${t.slug}/` }, openGraph: { title: t.title, description: t.desc, url: `/tools/${t.slug}/` } }; }
 export default function ToolPage({ params }) {
   const t = tools.find(x => x.slug === params.slug); if (!t) notFound();
   const faqs = toolFaqs(t);
-  const ld = [{ '@context': 'https://schema.org', '@type': 'WebApplication', name: t.name, url: `${site.url}/tools/${t.slug}/`, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } }, { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }];
+  const ld = [{ '@context': 'https://schema.org', '@type': 'WebApplication', name: t.name, url: `${site.url}/tools/${t.slug}/`, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } }, { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: site.url + '/' }, { '@type': 'ListItem', position: 2, name: 'All Tools', item: site.url + '/tools/' }, { '@type': 'ListItem', position: 3, name: t.name, item: `${site.url}/tools/${t.slug}/` }] }, { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }];
   return (<main>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
     <section className="hero"><h1>{t.icon} {t.title}</h1><p>{t.desc}</p></section>
@@ -21,6 +21,7 @@ export default function ToolPage({ params }) {
       <section className="seo"><h2>Who signs documents online?</h2><p>Freelancers signing client agreements and invoices, students signing school and university forms, job seekers signing offer letters, landlords and tenants signing rental agreements, and small businesses approving quotations and delivery notes. If a document arrives as a PDF or a scanned image, you can sign it here in under a minute — add the date, print your name with the Text field, tick checkboxes, and initial every page of a longer contract.</p></section>
       <section className="seo"><h2>Sign PDFs on your phone — no app needed</h2><p>Open this page on any phone or tablet, upload the document from your files or WhatsApp downloads, sign with your finger, drag the fields into place by touch, and download the signed PDF ready to send back. Multi-page documents fit your screen automatically with page thumbnails for quick switching.</p></section>
     </>)}
+    {toolGuides[t.slug] && (<section className="seo"><h2>When to use {t.name}</h2><p>{toolGuides[t.slug]}</p></section>)}
     <section className="faq"><h2>Frequently asked questions</h2>{faqs.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</section>
     <section className="cat"><h2>More free tools</h2><div className="grid">{[...tools.filter(x => x.slug !== t.slug && x.cat === t.cat), ...tools.filter(x => x.slug !== t.slug && x.cat !== t.cat)].slice(0, 6).map(x => (<Link key={x.slug} href={`/tools/${x.slug}/`} className="card"><span className="ic">{x.icon}</span><h3>{x.name}</h3><p>{x.short}</p></Link>))}</div></section>
   </main>);
