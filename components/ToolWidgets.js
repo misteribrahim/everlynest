@@ -137,5 +137,41 @@ export function RotatePdf() {
     {err && <p className="result">{err}</p>}</div>);
 }
 
-const MAP = { 'e-signature': ESignature, 'merge-pdf': MergePdf, 'split-pdf': SplitPdf, 'rotate-pdf': RotatePdf, 'pdf-to-jpg': PdfToJpg, 'jpg-to-pdf': JpgToPdf, 'pdf-to-word': PdfToWord, 'pdf-to-text': PdfToText, 'compress-image': CompressImage, 'qr-code-generator': QrGenerator, 'word-counter': WordCounter, 'password-generator': PasswordGenerator, 'age-calculator': AgeCalculator, 'emi-calculator': EmiCalculator };
+
+export function PdfPageRemover() {
+  const [file, setFile] = useState(null); const [thumbs, setThumbs] = useState([]); const [remove, setRemove] = useState(new Set());
+  const [range, setRange] = useState(''); const [busy, setBusy] = useState(false); const [err, setErr] = useState(''); const [done, setDone] = useState('');
+  async function load(e) { const f = e.target.files[0]; if (!f) return; setFile(f); setRemove(new Set()); setRange(''); setErr(''); setDone(''); setBusy(true);
+    try { const m = await pdfjs(); const doc = await m.getDocument({ data: await f.arrayBuffer() }).promise; const out = [];
+      for (let i = 1; i <= doc.numPages; i++) { const page = await doc.getPage(i); const vp = page.getViewport({ scale: 0.35 }); const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height; await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise; out.push(c.toDataURL('image/jpeg', 0.8)); }
+      setThumbs(out);
+    } catch (ex) { setErr('Could not open this PDF. It may be password-protected.'); setThumbs([]); }
+    setBusy(false); }
+  function toggle(i) { setRemove(prev => { const n = new Set(prev); n.has(i) ? n.delete(i) : n.add(i); return n; }); setDone(''); }
+  function applyRange() { const n = new Set(); range.split(',').forEach(part => { const [a, b] = part.split('-').map(x => parseInt(x)); if (b) { for (let i = a; i <= b; i++) n.add(i - 1); } else if (a) n.add(a - 1); }); setRemove(new Set([...n].filter(i => i >= 0 && i < thumbs.length))); }
+  async function run() { setBusy(true); setErr('');
+    try { const { PDFDocument } = await import('pdf-lib'); const src = await PDFDocument.load(await file.arrayBuffer());
+      const keep = src.getPageIndices().filter(i => !remove.has(i));
+      if (!remove.size) throw new Error('Select at least one page to remove.');
+      if (!keep.length) throw new Error('You cannot remove every page — keep at least one page.');
+      const out = await PDFDocument.create(); const pages = await out.copyPages(src, keep); pages.forEach(pg => out.addPage(pg));
+      download(new Blob([await out.save()], { type: 'application/pdf' }), file.name.replace(/\.pdf$/i, '') + '-pages-removed.pdf');
+      setDone(`✅ Removed ${remove.size} page(s). Your new PDF has ${keep.length} page(s) and has downloaded.`);
+    } catch (ex) { setErr(ex.message || 'Could not process this PDF.'); }
+    setBusy(false); }
+  return (<div className="widget"><label className="drop">Select a PDF file<input type="file" accept="application/pdf" onChange={load} /></label>
+    {file && <p className="flist">{file.name}{thumbs.length ? ` — ${thumbs.length} pages` : ''}</p>}
+    {busy && !thumbs.length && <p>Loading page previews…</p>}
+    {thumbs.length > 0 && <>
+      <p>Tap pages to remove{remove.size ? `: ${[...remove].sort((a,b)=>a-b).map(i=>i+1).join(', ')} (${thumbs.length - remove.size} will remain)` : ''}</p>
+      <div className="imggrid">{thumbs.map((src, i) => (<div key={i} onClick={() => toggle(i)} style={{ cursor: 'pointer', opacity: remove.has(i) ? 0.35 : 1, outline: remove.has(i) ? '3px solid #e33' : 'none' }}>
+        <img src={src} alt={`Page ${i + 1}`} /><p>{remove.has(i) ? '🗑️ Remove' : 'Page'} {i + 1}</p></div>))}</div>
+      <input className="inp" placeholder="Or type pages to remove, e.g. 2,5-7" value={range} onChange={e => setRange(e.target.value)} />
+      <button className="btn small" onClick={applyRange}>Mark these pages</button>
+      <button className="btn" disabled={busy || !remove.size} onClick={run}>{busy ? 'Removing…' : `Remove ${remove.size || ''} selected page(s)`}</button>
+    </>}
+    {done && <p className="result">{done}</p>}{err && <p className="result">{err}</p>}</div>);
+}
+
+const MAP = { 'e-signature': ESignature, 'merge-pdf': MergePdf, 'split-pdf': SplitPdf, 'rotate-pdf': RotatePdf, 'pdf-page-remover': PdfPageRemover, 'pdf-to-jpg': PdfToJpg, 'jpg-to-pdf': JpgToPdf, 'pdf-to-word': PdfToWord, 'pdf-to-text': PdfToText, 'compress-image': CompressImage, 'qr-code-generator': QrGenerator, 'word-counter': WordCounter, 'password-generator': PasswordGenerator, 'age-calculator': AgeCalculator, 'emi-calculator': EmiCalculator };
 export default function ToolWidget({ slug }) { const C = MAP[slug]; return C ? <C /> : null; }
