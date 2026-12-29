@@ -173,5 +173,27 @@ export function PdfPageRemover() {
     {done && <p className="result">{done}</p>}{err && <p className="result">{err}</p>}</div>);
 }
 
-const MAP = { 'e-signature': ESignature, 'merge-pdf': MergePdf, 'split-pdf': SplitPdf, 'rotate-pdf': RotatePdf, 'pdf-page-remover': PdfPageRemover, 'pdf-to-jpg': PdfToJpg, 'jpg-to-pdf': JpgToPdf, 'pdf-to-word': PdfToWord, 'pdf-to-text': PdfToText, 'compress-image': CompressImage, 'qr-code-generator': QrGenerator, 'word-counter': WordCounter, 'password-generator': PasswordGenerator, 'age-calculator': AgeCalculator, 'emi-calculator': EmiCalculator };
+
+export function JsonFormatter() {
+  const [input, setInput] = useState(''); const [output, setOutput] = useState(''); const [msg, setMsg] = useState(''); const [err, setErr] = useState('');
+  function parse() { const text = input.trim(); if (!text) throw new Error('Paste some JSON first.'); return JSON.parse(text); }
+  function describe(v) { const type = Array.isArray(v) ? `array with ${v.length} item(s)` : v === null ? 'null' : typeof v; const keys = v && typeof v === 'object' && !Array.isArray(v) ? `, ${Object.keys(v).length} top-level key(s)` : ''; return `✅ Valid JSON — ${type}${keys}.`; }
+  function run(mode) { setErr(''); setMsg('');
+    try { const v = parse(); const out = mode === 'minify' ? JSON.stringify(v) : JSON.stringify(v, null, 2); setOutput(out); setMsg(`${describe(v)} ${mode === 'minify' ? 'Minified' : 'Formatted'} size: ${new Blob([out]).size.toLocaleString()} bytes.`); }
+    catch (e) { setOutput(''); setErr(`❌ Invalid JSON: ${e.message}. Common fixes: use double quotes for keys and strings, remove trailing commas, and check brackets match.`); } }
+  function validate() { setErr(''); setMsg(''); try { setMsg(describe(parse())); } catch (e) { setErr(`❌ Invalid JSON: ${e.message}.`); } }
+  return (<div className="widget">
+    <textarea className="ta" rows={10} placeholder='Paste your JSON here, e.g. {"name":"EverNest","tools":["merge-pdf","json-formatter"]}' value={input} onChange={e => setInput(e.target.value)} />
+    <button className="btn" onClick={() => run('format')}>Format / Beautify JSON</button>
+    <button className="btn small" onClick={() => run('minify')}>Minify JSON</button>
+    <button className="btn small" onClick={validate}>Validate only</button>
+    <button className="btn small" onClick={() => { setInput('{"name":"EverNest Tools","free":true,"tools":["merge-pdf","json-formatter"],"visitors":null}'); setOutput(''); setMsg(''); setErr(''); }}>Load sample JSON</button>
+    {msg && <p className="result">{msg}</p>}{err && <p className="result">{err}</p>}
+    {output && <><textarea className="ta" rows={12} readOnly value={output} />
+      <button className="btn" onClick={() => navigator.clipboard.writeText(output)}>Copy result</button>
+      <button className="btn small" onClick={() => download(new Blob([output], { type: 'application/json' }), 'formatted.json')}>Download .json</button></>}
+  </div>);
+}
+
+const MAP = { 'e-signature': ESignature, 'merge-pdf': MergePdf, 'split-pdf': SplitPdf, 'rotate-pdf': RotatePdf, 'pdf-page-remover': PdfPageRemover, 'pdf-to-jpg': PdfToJpg, 'jpg-to-pdf': JpgToPdf, 'pdf-to-word': PdfToWord, 'pdf-to-text': PdfToText, 'compress-image': CompressImage, 'qr-code-generator': QrGenerator, 'word-counter': WordCounter, 'password-generator': PasswordGenerator, 'age-calculator': AgeCalculator, 'emi-calculator': EmiCalculator, 'json-formatter': JsonFormatter };
 export default function ToolWidget({ slug }) { const C = MAP[slug]; return C ? <C /> : null; }
