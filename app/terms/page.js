@@ -1,5 +1,5 @@
 export const metadata = { title: 'Terms of Use', description: 'EverNest Tools terms of use: free browser-based tools, local file processing, user responsibility and acceptable use.', alternates: { canonical: '/terms/' } };
-export default function Terms() { return (<main><section className="hero"><h1>Terms of Use</h1><p>Last updated: 30 December 2026</p></section><section className="seo">
+export default function Terms() { return (<main id="main"><section className="hero"><h1>Terms of Use</h1><p>Last updated: 30 December 2026</p></section><section className="seo">
 <p>EverNest Tools (www.evernesty.online) is built and operated by Muhammad Ibrahim, based in Pakistan. By using this website and its free online tools, you agree to these terms. If you do not agree, please do not use the site.</p>
 <h2>Free tools, provided as-is</h2>
 <p>EverNest Tools provides free browser-based utilities for PDFs, images, QR codes and everyday calculations. The tools are provided "as is" and "as available", without warranties of any kind. We work to keep them accurate and available, but we do not guarantee that a tool will always work for every file, device or browser, or that results will meet a particular requirement.</p>
