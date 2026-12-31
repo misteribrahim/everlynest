@@ -8,6 +8,7 @@ export const metadata = {
   alternates: { canonical: '/' },
   openGraph: { images: [{ url: '/og-image.png', width: 1200, height: 630 }], title: 'EverNest Tools — Free Online PDF & Everyday Tools', description: 'Merge, split and convert PDFs, compress images, generate QR codes and more — free, private, in your browser.', url: site.url, siteName: site.name, type: 'website' },
   robots: { index: true, follow: true },
+  verification: { google: 'hH0mu_OO0IpmTxqLCgC0uV1iEzdG39m45KaZmjJntG4' },
   other: { 'p:domain_verify': '403456c12ac1d371b9459a5ebd6b065b' },
   icons: {
     icon: [
