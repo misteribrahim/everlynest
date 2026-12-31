@@ -4,15 +4,17 @@ import { tools, toolFaqs, toolGuides, site } from '../../../lib/tools';
 import { extraGuides } from '../../../lib/toolContentExtra';
 import ToolWidget from '../../../components/ToolWidgets';
 export function generateStaticParams() { return tools.map(t => ({ slug: t.slug })); }
-export function generateMetadata({ params }) { const t = tools.find(x => x.slug === params.slug); if (!t) return {}; const kw = t.slug === 'e-signature' ? ['sign pdf online free', 'e signature', 'sign document online', 'online signature maker', 'signature maker', 'sign pdf without sign up', 'electronic signature free', 'draw signature online', 'signature png download'] : undefined; return { title: t.title, description: t.desc, keywords: kw, alternates: { canonical: `/tools/${t.slug}/` }, openGraph: { title: t.title, description: t.desc, url: `/tools/${t.slug}/` } }; }
+export function generateMetadata({ params }) { const t = tools.find(x => x.slug === params.slug); if (!t) return {}; const kw = t.slug === 'e-signature' ? ['sign pdf online free', 'e signature', 'sign document online', 'online signature maker', 'signature maker', 'sign pdf without sign up', 'electronic signature free', 'draw signature online', 'signature png download'] : [t.title.toLowerCase(), `${t.name.toLowerCase()} online`, `free ${t.name.toLowerCase()}`, `${t.name.toLowerCase()} no sign up`]; const img = [{ url: '/og-image.png', width: 1200, height: 630, alt: `${t.title} — EverNest Tools` }]; return { title: t.title, description: t.desc, keywords: kw, alternates: { canonical: `/tools/${t.slug}/` }, openGraph: { title: `${t.title} | ${site.name}`, description: t.desc, url: `/tools/${t.slug}/`, siteName: site.name, type: 'website', images: img }, twitter: { card: 'summary_large_image', title: `${t.title} | ${site.name}`, description: t.desc, images: ['/og-image.png'] } }; }
 export default function ToolPage({ params }) {
   const t = tools.find(x => x.slug === params.slug); if (!t) notFound();
   const extra = extraGuides[t.slug];
   const faqs = [...toolFaqs(t), ...(extra ? extra.faqs : [])];
   const ld = [{ '@context': 'https://schema.org', '@type': 'WebApplication', name: t.name, url: `${site.url}/tools/${t.slug}/`, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } }, { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: site.url + '/' }, { '@type': 'ListItem', position: 2, name: 'All Tools', item: site.url + '/tools/' }, { '@type': 'ListItem', position: 3, name: t.name, item: `${site.url}/tools/${t.slug}/` }] }, { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }];
-  return (<main>
+  return (<main id="main">
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
-    <section className="hero"><h1>{t.icon} {t.title}</h1><p>{t.desc}</p></section>
+    <nav className="crumbs" aria-label="Breadcrumb"><Link href="/">Home</Link> <span aria-hidden="true">›</span> <Link href="/tools/">All Tools</Link> <span aria-hidden="true">›</span> <span aria-current="page">{t.name}</span></nav>
+    <section className="hero"><h1><span aria-hidden="true">{t.icon}</span> {t.title}</h1><p>{t.desc}</p>
+    <ul className="badges" aria-label="Why this tool is safe to use"><li>🔒 Private — files stay in your browser</li><li>✓ Free, no sign-up</li><li>✓ No watermark</li><li>✓ Works on mobile</li></ul></section>
     <ToolWidget slug={t.slug} />
     <section className="seo"><h2>How to use {t.name}</h2><p>{t.short} Simply use the tool above — it works instantly in your browser on phone or computer, with no registration and no file uploads to any server. When you are done, download your result and you are finished. EverNest Tools is built for students, office workers and anyone who needs quick document and everyday utilities without installing software.</p></section>
     {extra && (<>
@@ -30,6 +32,6 @@ export default function ToolPage({ params }) {
     </>)}
     {toolGuides[t.slug] && (<section className="seo"><h2>When to use {t.name}</h2><p>{toolGuides[t.slug]}</p></section>)}
     <section className="faq"><h2>Frequently asked questions</h2>{faqs.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</section>
-    <section className="cat"><h2>More free tools</h2><div className="grid">{[...tools.filter(x => x.slug !== t.slug && x.cat === t.cat), ...tools.filter(x => x.slug !== t.slug && x.cat !== t.cat)].slice(0, 6).map(x => (<Link key={x.slug} href={`/tools/${x.slug}/`} className="card"><span className="ic">{x.icon}</span><h3>{x.name}</h3><p>{x.short}</p></Link>))}</div></section>
+    <section className="cat" aria-labelledby="related-tools"><h2 id="related-tools">Related free tools</h2><p className="rel-sub">People who use {t.name} also use these private, browser-based tools — no sign-up needed.</p><div className="grid">{[...tools.filter(x => x.slug !== t.slug && x.cat === t.cat), ...tools.filter(x => x.slug !== t.slug && x.cat !== t.cat)].slice(0, 6).map(x => (<Link key={x.slug} href={`/tools/${x.slug}/`} className="card"><span className="ic" aria-hidden="true">{x.icon}</span><h3>{x.name}</h3><p>{x.short}</p></Link>))}</div></section>
   </main>);
 }
