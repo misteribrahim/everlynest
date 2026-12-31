@@ -1,3 +1,24 @@
+# EverNest Tools
+
+Free PDF, image, QR-code and calculator tools that run entirely in your browser.
+Your files are processed locally and never uploaded to a server.
+
+**Live site:** https://www.evernesty.online/
+
+## Tools
+- Sign PDF (e-signature), Merge PDF, Split PDF, PDF to JPG, JPG to PDF, PDF to Word
+- Image compressor
+- QR code generator, Word counter, Password generator
+- Age calculator, EMI calculator
+
+## Privacy
+All processing happens client-side. Open DevTools → Network and use any tool:
+no file leaves your device.
+
+Built by Muhammad Ibrahim, a web developer based in Pakistan.
+
+---
+
 # Everly Nest (Next.js)
 1. `npm install` then `npm run dev` (works without a database using the starter posts).
 2. Copy `.env.example` to `.env.local` and fill it in to enable the admin panel at `/admin`.
