@@ -1,14 +1,44 @@
 import Link from 'next/link';
 import { tools, site } from '../lib/tools';
+import ToolFinder from '../components/ToolFinder';
+
+const FEATURED = ['e-signature', 'merge-pdf', 'jpg-to-pdf', 'compress-image', 'qr-code-generator', 'pdf-to-word'];
+
 export default function Home() {
   const cats = [...new Set(tools.map(t => t.cat))];
-  const ld = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, url: site.url + '/' }, { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Free online tools', itemListElement: tools.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.name, url: `${site.url}/tools/${t.slug}/` })) }];
-  return (<main>
+  const featured = FEATURED.map(s => tools.find(t => t.slug === s)).filter(Boolean);
+  const ld = [
+    { '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, url: site.url + '/', description: site.tagline },
+    { '@context': 'https://schema.org', '@type': 'Organization', name: site.name, url: site.url + '/', logo: site.url + '/logo.png', email: 'misteribrahimk@gmail.com' },
+    { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Free online tools', itemListElement: tools.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.name, url: `${site.url}/tools/${t.slug}/` })) },
+  ];
+  return (<main id="main">
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
-    <section className="hero"><h1>Free Online Tools for Everyday Tasks</h1><p>Sign PDFs, merge, split and convert documents, compress images, create QR codes and calculate anything — free, fast and private. Your files never leave your browser.</p><p><Link href="/tools/e-signature/" className="card" style={{ display: 'inline-block', padding: '12px 20px' }}><span className="ic">✍️</span><strong> New: E-Signature — sign PDF online free</strong> — draw, type or upload your signature, add dates and text, download your signed PDF. No sign-up.</Link></p></section>
+    <section className="hero">
+      <h1>Free Online PDF &amp; Everyday Tools</h1>
+      <p>Sign PDFs, merge, split and convert documents, compress images, create QR codes and calculate anything — free, fast and private. Your files never leave your browser.</p>
+      <ul className="badges" aria-label="Why EverNest Tools is safe to use">
+        <li>🔒 100% private — files stay on your device</li>
+        <li>✓ No sign-up</li>
+        <li>✓ No watermarks</li>
+        <li>✓ Works on phone &amp; computer</li>
+      </ul>
+      <ToolFinder tools={tools} />
+      <p className="hero-cta">
+        <Link href="/tools/e-signature/" className="btn">✍️ Sign a PDF free</Link>
+        <Link href="/tools/" className="btn ghost">Browse all {tools.length} tools</Link>
+      </p>
+    </section>
+    <section className="cat" aria-labelledby="popular-tools">
+      <h2 id="popular-tools">Most popular tools</h2>
+      <div className="grid">
+        {featured.map(t => (<Link key={t.slug} href={`/tools/${t.slug}/`} className="card"><span className="ic" aria-hidden="true">{t.icon}</span><h3>{t.name}</h3><p>{t.short}</p></Link>))}
+      </div>
+    </section>
     {cats.map(c => (<section key={c} className="cat"><h2>{c}</h2><div className="grid">
-      {tools.filter(t => t.cat === c).map(t => (<Link key={t.slug} href={`/tools/${t.slug}/`} className="card"><span className="ic">{t.icon}</span><h3>{t.name}</h3><p>{t.short}</p></Link>))}
+      {tools.filter(t => t.cat === c).map(t => (<Link key={t.slug} href={`/tools/${t.slug}/`} className="card"><span className="ic" aria-hidden="true">{t.icon}</span><h3>{t.name}</h3><p>{t.short}</p></Link>))}
     </div></section>))}
-    <section className="seo"><h2>Why use EverNest Tools?</h2><p>EverNest Tools gives you the most-used online utilities in one place: PDF tools to merge, split, convert PDF to JPG, JPG to PDF and PDF to Word; image tools to compress photos for websites and WhatsApp; and everyday helpers like a QR code generator, word counter, password generator, age calculator and EMI calculator. Everything runs locally in your browser, so your documents stay private and there is nothing to install and no account to create.</p></section>
+    <section className="seo"><h2>Why use EverNest Tools?</h2><p>EverNest Tools gives you the most-used online utilities in one place: PDF tools to merge, split, convert PDF to JPG, JPG to PDF and PDF to Word; image tools to compress photos for websites and WhatsApp; and everyday helpers like a QR code generator, word counter, password generator, age calculator and EMI calculator. Everything runs locally in your browser, so your documents stay private and there is nothing to install and no account to create.</p>
+    <p>Unlike most converter sites, EverNest Tools never uploads your files to a server. That means contracts, ID scans, bank statements and personal photos are processed only on your own phone or computer — faster, safer, and free with no watermarks or page limits on normal use.</p></section>
   </main>);
 }
