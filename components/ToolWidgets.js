@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import ESignature from './ESignature';
+import {CompressPdf,OrganizePdf,AddPageNumbers,WatermarkPdf,CropPdf,PdfToPng,TextToPdf,ImageConverter,ResizeImage,CropImage} from './NewToolWidgets';
 
 function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
 async function pdfjs() { const m = await import('pdfjs-dist'); m.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${m.version}/pdf.worker.min.mjs`; return m; }
@@ -195,5 +196,5 @@ export function JsonFormatter() {
   </div>);
 }
 
-const MAP = { 'e-signature': ESignature, 'merge-pdf': MergePdf, 'split-pdf': SplitPdf, 'rotate-pdf': RotatePdf, 'pdf-page-remover': PdfPageRemover, 'pdf-to-jpg': PdfToJpg, 'jpg-to-pdf': JpgToPdf, 'pdf-to-word': PdfToWord, 'pdf-to-text': PdfToText, 'compress-image': CompressImage, 'qr-code-generator': QrGenerator, 'word-counter': WordCounter, 'password-generator': PasswordGenerator, 'age-calculator': AgeCalculator, 'emi-calculator': EmiCalculator, 'json-formatter': JsonFormatter };
+const MAP = { 'e-signature': ESignature, 'merge-pdf': MergePdf, 'split-pdf': SplitPdf, 'rotate-pdf': RotatePdf, 'pdf-page-remover': PdfPageRemover, 'pdf-to-jpg': PdfToJpg, 'jpg-to-pdf': JpgToPdf, 'pdf-to-word': PdfToWord, 'pdf-to-text': PdfToText, 'compress-image': CompressImage, 'qr-code-generator': QrGenerator, 'word-counter': WordCounter, 'password-generator': PasswordGenerator, 'age-calculator': AgeCalculator, 'emi-calculator': EmiCalculator, 'json-formatter': JsonFormatter, 'compress-pdf': CompressPdf, 'organize-pdf': OrganizePdf, 'add-page-numbers': AddPageNumbers, 'watermark-pdf': WatermarkPdf, 'crop-pdf': CropPdf, 'pdf-to-png': PdfToPng, 'text-to-pdf': TextToPdf, 'image-converter': ImageConverter, 'resize-image': ResizeImage, 'crop-image': CropImage };
 export default function ToolWidget({ slug }) { const C = MAP[slug]; return C ? <C /> : null; }

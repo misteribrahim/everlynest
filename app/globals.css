@@ -126,3 +126,24 @@ main{max-width:1000px;margin:0 auto;padding:24px 16px 60px}.hero{text-align:cent
  .btn{min-height:46px;display:inline-flex;align-items:center;justify-content:center}
 }
 @media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+
+/* EverNest original tool-grid redesign 2027-01-01 (category-standard layout, own branding) */
+main{max-width:1180px}
+.hero{padding:52px 10px 18px;background:linear-gradient(180deg,#eef6ff,transparent);border-radius:24px}
+.hero h1{font-size:42px;letter-spacing:-.02em;max-width:760px;margin:0 auto 12px}
+.grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.card{border-radius:16px;padding:22px;box-shadow:0 1px 3px rgba(20,32,46,.05)}
+.card:hover{box-shadow:0 10px 28px rgba(11,107,203,.14);transform:translateY(-3px)}
+.card .ic{display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:14px;font-size:26px;background:#e8f4ff}
+.card .ic[data-cat="PDF Tools"]{background:#ffe9e9}
+.card .ic[data-cat="Image Tools"]{background:#e6f7ee}
+.card .ic[data-cat="Calculators"]{background:#fff3d6}
+.card .ic[data-cat="Utility Tools"]{background:#efe9ff}
+.card h3{font-size:18px}
+.cat h2{font-size:26px}
+.finder{max-width:760px}
+.finder-input{border-radius:999px;padding:16px 22px;box-shadow:0 4px 18px rgba(11,107,203,.10)}
+.chips{justify-content:center}
+.drop{background:#fbfdff}.drop:hover{background:#eef6ff}
+@media(max-width:760px){.hero h1{font-size:30px}.grid{grid-template-columns:1fr 1fr}.card{padding:16px}}
+@media(max-width:480px){.grid{grid-template-columns:1fr}}

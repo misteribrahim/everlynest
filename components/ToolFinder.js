@@ -19,6 +19,16 @@ const SYNONYMS = {
   'age-calculator': 'date of birth years old',
   'emi-calculator': 'loan interest monthly payment',
   'json-formatter': 'validate beautify minify format',
+  'compress-pdf': 'reduce shrink size smaller email',
+  'organize-pdf': 'reorder rearrange pages order',
+  'add-page-numbers': 'numbering stamp pages',
+  'watermark-pdf': 'draft confidential stamp',
+  'crop-pdf': 'trim margins cut',
+  'pdf-to-png': 'convert pages images png',
+  'text-to-pdf': 'write document create pdf',
+  'image-converter': 'convert jpg png webp format',
+  'resize-image': 'dimensions pixels width height',
+  'crop-image': 'square portrait cut photo',
 };
 
 export default function ToolFinder({ tools, showAll = false, id = 'tool-search' }) {
@@ -52,7 +62,7 @@ export default function ToolFinder({ tools, showAll = false, id = 'tool-search' 
           <div className="grid">
             {results.map(t => (
               <Link key={t.slug} href={`/tools/${t.slug}/`} className="card">
-                <span className="ic" aria-hidden="true">{t.icon}</span>
+                <span className="ic" data-cat={t.cat} aria-hidden="true">{t.icon}</span>
                 <h3>{t.name}</h3>
                 <p>{t.short}</p>
               </Link>

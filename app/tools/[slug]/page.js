@@ -32,6 +32,6 @@ export default function ToolPage({ params }) {
     </>)}
     {toolGuides[t.slug] && (<section className="seo"><h2>When to use {t.name}</h2><p>{toolGuides[t.slug]}</p></section>)}
     <section className="faq"><h2>Frequently asked questions</h2>{faqs.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</section>
-    <section className="cat" aria-labelledby="related-tools"><h2 id="related-tools">Related free tools</h2><p className="rel-sub">People who use {t.name} also use these private, browser-based tools — no sign-up needed.</p><div className="grid">{[...tools.filter(x => x.slug !== t.slug && x.cat === t.cat), ...tools.filter(x => x.slug !== t.slug && x.cat !== t.cat)].slice(0, 6).map(x => (<Link key={x.slug} href={`/tools/${x.slug}/`} className="card"><span className="ic" aria-hidden="true">{x.icon}</span><h3>{x.name}</h3><p>{x.short}</p></Link>))}</div></section>
+    <section className="cat" aria-labelledby="related-tools"><h2 id="related-tools">Related free tools</h2><p className="rel-sub">People who use {t.name} also use these private, browser-based tools — no sign-up needed.</p><div className="grid">{[...tools.filter(x => x.slug !== t.slug && x.cat === t.cat), ...tools.filter(x => x.slug !== t.slug && x.cat !== t.cat)].slice(0, 6).map(x => (<Link key={x.slug} href={`/tools/${x.slug}/`} className="card"><span className="ic" data-cat={x.cat} aria-hidden="true">{x.icon}</span><h3>{x.name}</h3><p>{x.short}</p></Link>))}</div></section>
   </main>);
 }
