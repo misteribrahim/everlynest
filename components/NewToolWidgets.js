@@ -6,27 +6,46 @@ function PdfTool({label,children,run,btn,disabled}){const[file,setFile]=useState
  async function go(){setBusy(true);setMsg('');try{const r=await run(file);if(r)setMsg(r)}catch(e){setMsg('Could not process this file. It may be password-protected or damaged.')}setBusy(false)}
  return <div className="widget"><label className="drop">{label}<input type="file" accept="application/pdf" onChange={e=>setFile(e.target.files[0])}/></label>{file&&<p className="flist">{file.name} ({Math.round(file.size/1024)} KB)</p>}{children}<button className="btn" disabled={!file||busy||disabled} onClick={go}>{busy?'Working…':btn}</button>{msg&&<p className="result">{msg}</p>}</div>}
 export function CompressPdf(){const[mode,setMode]=useState('recommended');const[file,setFile]=useState(null);const[busy,setBusy]=useState(false);const[msg,setMsg]=useState('');
- const MODES={extreme:{scale:1.0,q:.5,label:'Extreme compression — smallest file, lower quality'},recommended:{scale:1.5,q:.72,label:'Recommended — good quality, much smaller (best for most PDFs)'},less:{scale:2.0,q:.85,label:'Less compression — high quality, moderately smaller'}};
+ const MODES={extreme:{maxW:900,q:.5,label:'Extreme compression — smallest file, lower quality'},recommended:{maxW:1240,q:.72,label:'Recommended — good quality, much smaller (best for most PDFs)'},less:{maxW:1700,q:.85,label:'Less compression — high quality, moderately smaller'}};
  async function go(){if(!file)return;setBusy(true);setMsg('Compressing…');
-  try{const m=await import('pdfjs-dist');m.GlobalWorkerOptions.workerSrc=`https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${m.version}/pdf.worker.min.mjs`;
-   const data=await file.arrayBuffer();const src=await m.getDocument({data:data.slice(0)}).promise;
-   const{PDFDocument}=await import('pdf-lib');const out=await PDFDocument.create();const{scale,q}=MODES[mode];
-   for(let i=1;i<=src.numPages;i++){setMsg(`Compressing page ${i} of ${src.numPages}…`);const page=await src.getPage(i);const base=page.getViewport({scale:1});const vp=page.getViewport({scale});
-    const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
-    await page.render({canvasContext:ctx,viewport:vp}).promise;
-    const jpg=await new Promise(r=>c.toBlob(r,'image/jpeg',q));const img=await out.embedJpg(await jpg.arrayBuffer());
-    const np=out.addPage([base.width,base.height]);np.drawImage(img,{x:0,y:0,width:base.width,height:base.height});}
-   let bytes=await out.save({useObjectStreams:true});
-   // If re-rendering somehow made it bigger (tiny text PDFs), fall back to structural optimization and keep the smaller file.
-   if(bytes.length>=file.size){try{const orig=await PDFDocument.load(data.slice(0),{ignoreEncryption:true});const alt=await orig.save({useObjectStreams:true,addDefaultPage:false});if(alt.length<bytes.length)bytes=alt;}catch(e){}}
+  try{const m=await import('pdfjs-dist');
+   const data=await file.arrayBuffer();let src=null,lastErr=null;
+   // Try several worker CDNs: a blocked/failed worker must never silently
+   // degrade to a same-size structural re-save.
+   for(const w of [`https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${m.version}/pdf.worker.min.mjs`,`https://cdn.jsdelivr.net/npm/pdfjs-dist@${m.version}/build/pdf.worker.min.mjs`,`https://unpkg.com/pdfjs-dist@${m.version}/build/pdf.worker.min.mjs`]){
+    try{m.GlobalWorkerOptions.workerSrc=w;src=await m.getDocument({data:data.slice(0)}).promise;break}catch(e){lastErr=e;src=null}}
+   if(!src)throw lastErr||new Error('PDF engine failed to load');
+   const{PDFDocument}=await import('pdf-lib');
+   // Adaptive: if the chosen quality is not actually smaller than the
+   // original (photo-heavy / many-page PDFs), automatically retry at
+   // progressively lower resolution+quality until it really shrinks.
+   // Canvas width is capped, so huge page sizes cannot blow up the JPEGs.
+   const ladder=[MODES[mode],{maxW:1100,q:.65},{maxW:950,q:.58},{maxW:800,q:.5},{maxW:650,q:.42},{maxW:520,q:.38}];
+   let bytes=null,used=null;
+   for(let a=0;a<ladder.length;a++){const{maxW,q}=ladder[a];
+    if(a>0&&maxW>=ladder[a-1].maxW&&q>=ladder[a-1].q)continue;
+    const out=await PDFDocument.create();
+    for(let i=1;i<=src.numPages;i++){setMsg(`Compressing page ${i} of ${src.numPages}${a?` (stronger pass ${a+1})`:''}…`);
+     const page=await src.getPage(i);const base=page.getViewport({scale:1});
+     const scale=Math.min(2.2,maxW/base.width);const vp=page.getViewport({scale});
+     const c=document.createElement('canvas');c.width=Math.max(1,Math.round(vp.width));c.height=Math.max(1,Math.round(vp.height));
+     const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
+     await page.render({canvas:c,canvasContext:ctx,viewport:vp}).promise;
+     const jpg=await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('Page encode failed')),'image/jpeg',q));
+     const img=await out.embedJpg(await jpg.arrayBuffer());
+     const np=out.addPage([base.width,base.height]);np.drawImage(img,{x:0,y:0,width:base.width,height:base.height});}
+    bytes=await out.save({useObjectStreams:true});used={maxW,q};
+    if(bytes.length<file.size*0.98)break;}
    download(new Blob([bytes],{type:'application/pdf'}),'compressed.pdf');
-   const pct=Math.max(0,Math.round((1-bytes.length/file.size)*100));
-   setMsg(`Done: ${Math.round(file.size/1024)} KB → ${Math.round(bytes.length/1024)} KB (${pct}% smaller). Pages are re-encoded as images, so text is no longer selectable — keep your original if you need to copy text.`);
-  }catch(e){setMsg('Could not compress this file. It may be password-protected or damaged.')}setBusy(false)}
+   const pct=Math.round((1-bytes.length/file.size)*100);
+   setMsg(bytes.length<file.size
+    ?`Done: ${Math.round(file.size/1024)} KB → ${Math.round(bytes.length/1024)} KB (${pct}% smaller). Pages are re-encoded as images, so text is no longer selectable — keep your original if you need to copy text.`
+    :`Done, but this PDF could not shrink much: ${Math.round(file.size/1024)} KB → ${Math.round(bytes.length/1024)} KB. Try Extreme mode, or split the PDF first.`);
+  }catch(e){setMsg('Could not compress this file: '+((e&&e.message)||e)+' — it may be password-protected or damaged. Please hard-refresh (Ctrl+Shift+R) and try again.')}setBusy(false)}
  return <div className="widget"><label className="drop">Select a PDF to compress<input type="file" accept="application/pdf" onChange={e=>setFile(e.target.files[0])}/></label>
  {file&&<p className="flist">{file.name} ({Math.round(file.size/1024)} KB)</p>}
  {Object.entries(MODES).map(([k,v])=><label key={k} style={{display:'block',textAlign:'left',margin:'6px 0'}}><input type="radio" name="cmode" checked={mode===k} onChange={()=>setMode(k)}/> {v.label}</label>)}
- <p className="flist">Note: compression re-encodes pages as images (that is how scanned/image PDFs actually shrink), so text becomes an image — especially in Extreme mode. Use Recommended for a balance.</p>
+ <p className="flist">Compressor v3 (adaptive): if your chosen quality is not smaller, it automatically retries stronger until the file really shrinks. Text becomes an image in the compressed copy — use Recommended for a balance.</p>
  <button className="btn" disabled={!file||busy} onClick={go}>{busy?'Compressing…':'Compress PDF'}</button>{msg&&<p className="result">{msg}</p>}</div>}
 export function OrganizePdf(){const[order,setOrder]=useState('');return <PdfTool label="Select a PDF to organize" btn="Reorder pages" run={async file=>{const{PDFDocument,doc}=await loadPdf(file);const n=doc.getPageCount();let idx=order.split(/[,\s]+/).filter(Boolean).map(x=>parseInt(x)-1).filter(i=>i>=0&&i<n);if(!idx.length)idx=[...doc.getPageIndices()].reverse();const out=await PDFDocument.create();(await out.copyPages(doc,idx)).forEach(p=>out.addPage(p));download(new Blob([await out.save()],{type:'application/pdf'}),'organized.pdf');return `Saved ${idx.length} pages in your order (of ${n}). Empty order reverses pages.`}}><input className="inp" placeholder="New page order e.g. 3,1,2,4 (empty = reverse)" value={order} onChange={e=>setOrder(e.target.value)}/></PdfTool>}
 export function AddPageNumbers(){const[start,setStart]=useState(1);const[pos,setPos]=useState('center');return <PdfTool label="Select a PDF" btn="Add page numbers" run={async file=>{const{doc}=await loadPdf(file);const{StandardFonts,rgb}=await import('pdf-lib');const font=await doc.embedFont(StandardFonts.Helvetica);doc.getPages().forEach((p,i)=>{const{width}=p.getSize();const t=String(Number(start)+i);const w=font.widthOfTextAtSize(t,11);const x=pos==='left'?36:pos==='right'?width-36-w:(width-w)/2;p.drawText(t,{x,y:24,size:11,font,color:rgb(.25,.25,.25)})});download(new Blob([await doc.save()],{type:'application/pdf'}),'numbered.pdf');return 'Page numbers added.'}}><label>Start at <input className="inp" type="number" value={start} onChange={e=>setStart(e.target.value)}/></label><label>Position <select className="inp" value={pos} onChange={e=>setPos(e.target.value)}><option value="center">Bottom centre</option><option value="left">Bottom left</option><option value="right">Bottom right</option></select></label></PdfTool>}
