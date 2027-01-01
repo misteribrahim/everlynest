@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { tools, site } from '../lib/tools';
 import ToolFinder from '../components/ToolFinder';
+import { guides } from '../lib/guides';
 
 const FEATURED = ['e-signature', 'merge-pdf', 'jpg-to-pdf', 'compress-image', 'qr-code-generator', 'pdf-to-word'];
 
@@ -38,6 +39,7 @@ export default function Home() {
     {cats.map(c => (<section key={c} className="cat"><h2>{c}</h2><div className="grid">
       {tools.filter(t => t.cat === c).map(t => (<Link key={t.slug} href={`/tools/${t.slug}/`} className="card"><span className="ic" aria-hidden="true">{t.icon}</span><h3>{t.name}</h3><p>{t.short}</p></Link>))}
     </div></section>))}
+    <section className="cat" aria-labelledby="guides"><h2 id="guides">Popular how-to guides</h2><div className="grid">{guides.slice(0,3).map(g => (<Link key={g.slug} href={`/guides/${g.slug}/`} className="card"><h3>{g.h1}</h3><p>{g.desc}</p></Link>))}</div><p><Link href="/guides/">Browse all free guides →</Link></p></section>
     <section className="seo"><h2>Why use EverNest Tools?</h2><p>EverNest Tools gives you the most-used online utilities in one place: PDF tools to merge, split, convert PDF to JPG, JPG to PDF and PDF to Word; image tools to compress photos for websites and WhatsApp; and everyday helpers like a QR code generator, word counter, password generator, age calculator and EMI calculator. Everything runs locally in your browser, so your documents stay private and there is nothing to install and no account to create.</p>
     <p>Unlike most converter sites, EverNest Tools never uploads your files to a server. That means contracts, ID scans, bank statements and personal photos are processed only on your own phone or computer — faster, safer, and free with no watermarks or page limits on normal use.</p></section>
   </main>);
