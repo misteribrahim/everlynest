@@ -88,9 +88,9 @@ export function QrGenerator() {
 
 export function WordCounter() {
   const [text, setText] = useState('');
-  const words = text.trim() ? text.trim().split(/\s+/).length : 0; const chars = text.length; const sentences = (text.match(/[.!?]+/g) || []).length; const paras = text.trim() ? text.trim().split(/\n+/).length : 0;
-  return (<div className="widget"><textarea className="ta" rows={10} placeholder="Paste or type your text here…" value={text} onChange={e => setText(e.target.value)} />
-    <div className="stats"><span><b>{words}</b> words</span><span><b>{chars}</b> characters</span><span><b>{sentences}</b> sentences</span><span><b>{paras}</b> paragraphs</span><span><b>{Math.max(1, Math.round(words / 200))}</b> min read</span></div></div>);
+  const words = text.trim() ? text.trim().split(/\s+/).length : 0; const chars = text.length; const charsNoSpaces = text.replace(/\s/g, '').length; const sentences = (text.match(/[.!?]+/g) || []).length; const paras = text.trim() ? text.trim().split(/\n+/).length : 0;
+  return (<div className="widget"><textarea className="ta" rows={10} placeholder="Paste or type your text here — words and characters are counted instantly…" aria-label="Text to count words and characters" value={text} onChange={e => setText(e.target.value)} />
+    <div className="stats"><span><b>{words}</b> words</span><span><b>{chars}</b> characters</span><span><b>{charsNoSpaces}</b> characters (no spaces)</span><span><b>{sentences}</b> sentences</span><span><b>{paras}</b> paragraphs</span><span><b>{words ? Math.max(1, Math.round(words / 200)) : 0}</b> min read</span><span><b>{words ? Math.max(1, Math.round(words / 130)) : 0}</b> min speaking</span></div></div>);
 }
 
 export function PasswordGenerator() {
